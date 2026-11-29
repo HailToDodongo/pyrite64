@@ -64,11 +64,24 @@ void P64::RenderPipelineDefault::beginFrame()
 {
   setupLayer();
 
-  if(scene.getConf().flags & SceneConf::FLAG_CLR_DEPTH) {
+  const auto &conf = scene.getConf();
+  const bool useAA = conf.filter == FILTERS_RESAMPLE_ANTIALIAS ||
+                     conf.filter == FILTERS_RESAMPLE_ANTIALIAS_DEDITHER;
+  const bool useDither = !(conf.flags & SceneConf::FLAG_SCR_32BIT) &&
+                         (conf.filter == FILTERS_DEDITHER ||
+                          conf.filter == FILTERS_RESAMPLE_ANTIALIAS_DEDITHER);
+  if(useAA || useDither) {
+    rdpq_mode_begin();
+      if(useAA) rdpq_mode_antialias(AA_STANDARD);
+      if(useDither) rdpq_mode_dithering(DITHER_SQUARE_INVSQUARE);
+    rdpq_mode_end();
+  }
+
+  if(conf.flags & SceneConf::FLAG_CLR_DEPTH) {
     t3d_screen_clear_depth();
   }
-  if(scene.getConf().flags & SceneConf::FLAG_CLR_COLOR) {
-    t3d_screen_clear_color(scene.getConf().clearColor);
+  if(conf.flags & SceneConf::FLAG_CLR_COLOR) {
+    t3d_screen_clear_color(conf.clearColor);
   }
 }
 
