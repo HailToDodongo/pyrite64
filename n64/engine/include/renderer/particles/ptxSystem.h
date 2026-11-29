@@ -43,12 +43,12 @@ namespace P64::PTX
       {
         tpx_buffer_s16_copy(getBufferS16(), index, --count);
         if(count & 1) {
-          *tpx_buffer_s16_get_size(getBufferS16(), count + 1u) = 0;
+          *tpx_buffer_s16_get_size(getBufferS16(), count) = 0;
         }
       } else {
         tpx_buffer_s8_copy(getBufferS8(), index, --count);
         if(count & 1) {
-          *tpx_buffer_s8_get_size(getBufferS8(), count + 1u) = 0;
+          *tpx_buffer_s8_get_size(getBufferS8(), count) = 0;
         }
       }
     }
