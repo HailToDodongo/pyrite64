@@ -8,9 +8,12 @@
 P64::PTX::System::System(Type ptxType, uint32_t maxSize)
   : countMax{maxSize}, count{0}, type{ptxType}
 {
-  assert(sizeof(countMax) % 2 == 0);
+  assert(countMax % 2 == 0);
   if(countMax > 0) {
-    std::size_t allocSize = countMax * sizeof(TPXParticle) / 2;
+    const std::size_t pairSize = (type == COLOR_A_S16 || type == TEX_A_S16)
+      ? sizeof(TPXParticleS16)
+      : sizeof(TPXParticleS8);
+    std::size_t allocSize = (countMax / 2) * pairSize;
     particles = malloc_uncached(allocSize);
     sys_hw_memset(particles, 0, allocSize);
   }
