@@ -44,6 +44,8 @@ namespace P64::NodeGraph
       ~Instance();
 
       void load(uint16_t assetIdx);
+
+      void reset();
       bool update(float deltaTime);
   };
 

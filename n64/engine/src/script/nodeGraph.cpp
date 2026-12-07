@@ -40,7 +40,14 @@ void P64::NodeGraph::Instance::load(uint16_t assetIdx)
 {
   asset = assetIdx;
   graphDef = (GraphDef*)AssetManager::getByIndex(asset);
+  reset();
+}
+
+void P64::NodeGraph::Instance::reset()
+{
+  if(corot)coro_destroy(corot);
   corot = coro_create(graphDef->func, this, graphDef->stackSize*2);
+  time = 0.0f;
 }
 
 P64::NodeGraph::Instance::~Instance()

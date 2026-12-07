@@ -33,11 +33,11 @@ namespace P64::Comp
     }
 
     const uint8_t* p = (const uint8_t*)(initData->objRefs + initData->objRefCount);
-    uint32_t varBytes = 0;
-    memcpy(&varBytes, p, sizeof(uint32_t));
     p += sizeof(uint32_t);
-    if(varBytes > 0) {
-      memcpy(data->inst.vars, p, varBytes);
+    data->varBytes = varBytesOf(initData);
+    if(data->varBytes > 0) {
+      memcpy(data->getVarData(), p, data->varBytes);
+      memcpy(data->getVarDefaults(), p, data->varBytes);
     }
   }
 }
