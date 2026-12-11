@@ -26,6 +26,7 @@ struct UBO_Material {
   vec4 primLodDepth;
   vec4 k_0123;
   vec2 k_45;
+  vec2 vertexFxArgs;
 
   ivec2 blender;
   float alphaClip;

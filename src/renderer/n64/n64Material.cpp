@@ -69,6 +69,9 @@ void Renderer::N64Material::convert(N64Mesh::MeshPart &part, const Project::Asse
     std::pow(2, integerToPow2(texB.texSize.value[1])),
   };
 
+  part.material.vertexFxArgs.x = texA.texSize.value[0]; 
+  part.material.vertexFxArgs.y = texA.texSize.value[1];
+
   part.material.low = {
     texA.offset.value,
     texB.offset.value

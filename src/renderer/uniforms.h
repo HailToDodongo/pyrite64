@@ -53,6 +53,7 @@ namespace Renderer
     glm::vec4 primLodDepth;
     glm::vec4 k_0123;
     glm::vec2 k_45;
+    glm::vec2 vertexFxArgs;
 
     glm::u32vec2 blender;
     float alphaClip;

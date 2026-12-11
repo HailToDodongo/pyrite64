@@ -131,7 +131,7 @@ void main()
   // cc_shade.rgb = norm * 0.5 + 0.5; // TEST
   cc_shade_flat = cc_shade;
 
-  vec2 texSize = material.high.xy - material.low.xy + 1;
+  vec2 texSize = material.vertexFxArgs;
 
   float screenAspect = screenSize.y / screenSize.x;
   screenAspect = 1.0 / screenAspect;
