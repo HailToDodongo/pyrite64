@@ -8,15 +8,14 @@ Engine
 ----------------
 
 | The **Engine** refers to any code that will execute on the N64 console.
-| This contains Libdragon, tiny3d and Pyrite64's runtime logic.
+| This contains RDK, tiny3d and Pyrite64's runtime logic.
 
 | N64 programs in itself run on bare-metal, meaning there is no OS sitting on the console.
 | Instead, a basic bootloader and OS/kernel is provided by an SDK,
 | and then compiled into the game.
 
-| Luckily all of that is handled by Libdragon, even offering a lot of additional APIs.
+| Luckily all of that is handled by RDK, even offering a lot of additional APIs.
 | Besides a kernel, this also includes things like 2D graphics, audio, input, and a filesystem.
-| You can find a feature list here if you want to know more: `libdragon.dev <https://libdragon.dev>`__.
 
 | For anything 3D, `tiny3d <https://github.com/HailToDodongo/tiny3d/>`__ is used.
 | This is a more low-level ucode and library, focusing on performance and an easy API.

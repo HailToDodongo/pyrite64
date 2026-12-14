@@ -3,7 +3,7 @@ Building the Editor
 
 Below are instructions to build the editor on either Linux, Windows, or MacOS.
 
-Note that due to a small dependency on libdragon, **GCC is required** for now. On Windows, that means **building via MSYS2**.
+Note that due to a small dependency on RDK, **GCC is required** for now. On Windows, that means **building via MSYS2**.
 
 ====================
 Prerequisites

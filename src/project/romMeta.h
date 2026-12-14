@@ -8,7 +8,7 @@
 
 // Option tables for the N64 ROM header / EverDrive config, shared by the
 // project-settings UI (combo boxes) and the build step (Makefile flags).
-// `label` is what the editor shows, `token` is the value passed to the libdragon
+// `label` is what the editor shows, `token` is the value passed to the RDK
 // Makefile vars (n64tool / ed64romconfig). An empty token means "emit no flag".
 namespace Project::RomMeta
 {

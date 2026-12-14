@@ -25,7 +25,7 @@ namespace Project
     std::array<int, 4> controllers{0, 0, 0, 0};
   };
 
-  // One language entry of the embedded ROM metadata (libdragon n64metadata / Homebrew Header).
+  // One language entry of the embedded ROM metadata (RDK n64metadata / Homebrew Header).
   // lang is empty for the default [meta] section, otherwise a code like "de" -> [meta.de].
   // Image fields hold IMAGE-asset UUIDs (0 = unset).
   struct MetaLang

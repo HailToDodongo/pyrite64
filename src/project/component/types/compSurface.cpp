@@ -11,7 +11,7 @@
 
 namespace
 {
-  // values must match libdragon's 'tex_format_t'
+  // values must match RDK's 'tex_format_t'
   constexpr uint8_t FORMAT_VALUES[] = {2, 3, 14, 13, 12, 17, 16, 9, 8};
   constexpr const char* FORMAT_NAMES[] = {
     "RGBA16", "RGBA32", "IA16", "IA8", "IA4", "I8", "I4", "CI8", "CI4"

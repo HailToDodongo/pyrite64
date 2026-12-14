@@ -36,7 +36,7 @@ echo "Building Libdragon environment..."
 if [ -e $zipfile ]; then
     echo "Toolchain already downloaded"
 else
-    wget "https://github.com/n64brew/libdragon/releases/download/toolchain-continuous-prerelease/gcc-toolchain-mips64-win64.zip" -O $zipfile
+    wget "https://github.com/n64brew/realitydevkit/releases/download/toolchain-continuous-prerelease/gcc-toolchain-mips64-win64.zip" -O $zipfile
 fi
 
 if [ -e $sdkpath ]; then
@@ -63,9 +63,9 @@ echo "Toolchain installation in '$N64_INST' looks OK"
 
 # download libdragon itself
 if [ -e "libdragon" ]; then
-    echo "Libdragon already downloaded"
+    echo "RDK already downloaded"
 else
-    git clone -b preview https://github.com/n64brew/libdragon.git
+    git clone -b preview https://github.com/n64brew/realitydevkit.git libdragon
 fi
 
 cd libdragon
@@ -74,9 +74,9 @@ git checkout preview
 git pull
 make clean && make -C tools clean
 
-# Build libdragon
+# Build RDK
 if [[ ! -f "$sdkpath/bin/n64tool.exe" || "${FORCE_UPDATE:-}" == "true" ]]; then
-    echo "Building libdragon..."
+    echo "Building RDK..."
     make -j6 libdragon && make -j6 tools
     make install || sudo -E make install
     make -C tools install || sudo -C tools install
@@ -84,7 +84,7 @@ if [[ ! -f "$sdkpath/bin/n64tool.exe" || "${FORCE_UPDATE:-}" == "true" ]]; then
     make -C examples/brew-volley clean
     make -C examples/brew-volley
 else
-    echo "Libdragon already installed"    
+    echo "RDK already installed"    
 fi
 
 cd ..

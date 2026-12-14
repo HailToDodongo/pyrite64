@@ -20,7 +20,7 @@ namespace Utils
         bool hasLibdragon{};
         bool hasTiny3d{};
 
-        bool upToDateLibs{}; // false if libdragon / tiny3d are outdated
+        bool upToDateLibs{}; // false if RDK / tiny3d are outdated
       };
 
     private:

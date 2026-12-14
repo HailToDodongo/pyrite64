@@ -113,7 +113,7 @@ bool Editor::ToolchainOverlay::draw()
     constexpr const char *STEPS[] = {
       isWindows ? "MSYS2" : "N64_INST",
       "Toolchain",
-      "Libdragon",
+      "RDK",
       "Tiny3D"
     };
     bool STEP_DONE[] = {
@@ -177,14 +177,14 @@ bool Editor::ToolchainOverlay::draw()
             "The N64 toolchain is missing or not properly installed.\n"
             "N64_INST is set to: %s.\n"
             "Automatic installation is currently only available on Windows.\n"
-            "Please follow the guide for libdragon and tiny3d here:\n",
+            "Please follow the guide for RDK and tiny3d here:\n",
             ctx.toolchain.getState().toolchainPath.string().c_str()
           );
 
           ImGui::Dummy({0, 4_px});
           ImGui::SetCursorPosX(posX);
 
-          ImGui::TextLinkOpenURL("Libdragon Wiki", "https://github.com/n64brew/libdragon/wiki/Installing-libdragon");
+          ImGui::TextLinkOpenURL("RDK Wiki", "https://github.com/n64brew/realitydevkit/wiki/Installing-libdragon");
           ImGui::SameLine(); ImGui::Text(" + "); ImGui::SameLine();
           ImGui::TextLinkOpenURL("Tiny3D Docs", "https://github.com/HailToDodongo/tiny3d?tab=readme-ov-file#build");
 
@@ -192,7 +192,7 @@ bool Editor::ToolchainOverlay::draw()
           ImGui::SetCursorPosX(posX);
 
           ImGui::Text(
-            "Make sure to use the 'preview' branch of libdragon,\n"
+            "Make sure to use the 'preview' branch of RDK,\n"
             "and set the N64_INST environment variable accordingly."
           );
         }
