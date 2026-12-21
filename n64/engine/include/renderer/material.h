@@ -91,7 +91,6 @@ namespace P64::Renderer
     constexpr static uint32_t FLAG_T3D_ZOFFSET = 1 << 17;
 
     constexpr static uint32_t FLAG_OVERRIDE    = 1 << 18;
-    constexpr static uint32_t FLAG_DUAL_PH     = 1 << 19;
 
     // some data is stored directly in the flag value:
 
