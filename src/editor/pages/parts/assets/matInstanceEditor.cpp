@@ -32,6 +32,15 @@ void Editor::MatInstanceEditor::draw(
   auto &firstMat = t3dm->model.materials.begin()->second;
   matInst.validateWithModel(t3dm->model);
 
+  std::array<const char*, Project::Assets::MaterialTex::MAX_PLACEHOLDERS> slotMatNames{};
+  for(auto &[matName, mat] : t3dm->model.materials) {
+    for(auto tex : {&mat.tex0, &mat.tex1}) {
+      if(!tex->dynType.value)continue;
+      auto s = (size_t)tex->dynPlaceholder.value;
+      if(s < slotMatNames.size())slotMatNames[s] = matName.c_str();
+    }
+  }
+
   for(uint32_t slotIdx = 0; slotIdx<matInst.texSlots.size(); ++slotIdx)
   {
     auto &slot = matInst.texSlots[slotIdx];
@@ -40,7 +49,9 @@ void Editor::MatInstanceEditor::draw(
 
     ImGui::PushID(slotIdx);
     ImTable::add("Placeholder");
-    ImGui::Text("Slot #%u", slotIdx);
+    ImGui::Text("Slot #%u (%s)", slotIdx,
+      slotMatNames[slotIdx] ? slotMatNames[slotIdx] : "???"
+    );
 
     if(slot.dynType.value == Project::Assets::MaterialTex::DYN_TYPE_TILE)
     {
