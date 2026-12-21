@@ -386,23 +386,49 @@ bool Editor::ModelEditor::draw(ImGuiID defDockId)
   ImGui::End();
 
   // Assign placeholder slot indices, capped at the runtime slot limit.
-  uint32_t slot = 0;
   placeholderOverflow = false;
-  auto assignSlot = [&](Project::Assets::MaterialTex &tex) {
-    if(!tex.dynType.value)return;
-    if(slot >= (uint32_t)Project::Assets::MaterialTex::MAX_PLACEHOLDERS) {
-      tex.dynType.value = Project::Assets::MaterialTex::DYN_TYPE_NONE;
-      placeholderOverflow = true;
-      return;
-    }
-    tex.dynPlaceholder.value = slot++;
-  };
+  std::array<bool, Project::Assets::MaterialTex::MAX_PLACEHOLDERS> usedSlots{};
+  std::vector<Project::Assets::MaterialTex*> newPlaceholder{};
+
   for(auto &entry : model->model.materials)
   {
     auto &mat = entry.second;
     if(!mat.isCustom.value)continue;
-    assignSlot(mat.tex0);
-    assignSlot(mat.tex1);
+
+    // get already assigned placeholders, and ones new
+    for(auto tex : {&mat.tex0, &mat.tex1}) {
+      if(!tex->dynType.value)continue;
+      auto slot = (size_t)tex->dynPlaceholder.value;
+      if(slot < usedSlots.size() && !usedSlots[slot]) {
+        usedSlots[slot] = true;
+      } else {
+        newPlaceholder.push_back(tex);
+      }
+    }
+  }
+
+  for(auto tex : newPlaceholder)
+  {
+    // for new onw assign them the next best free slot...
+    auto freeSlot = std::ranges::find(usedSlots, false);
+    if(freeSlot != usedSlots.end()) {
+      *freeSlot = true;
+      tex->dynPlaceholder.value = (int32_t)(freeSlot - usedSlots.begin());
+    } else {
+      //... or if nothing is left remove the placeholder
+      tex->dynType.value = Project::Assets::MaterialTex::DYN_TYPE_NONE;
+      placeholderOverflow = true;
+    }
+  }
+
+  // since we may have changed indices, make sure it gets saved
+  if(!newPlaceholder.empty())
+  {
+    for(auto &entry : model->model.materials) {
+      if(!entry.second.isCustom.value)continue;
+      model->conf.data["materials"][entry.first] = entry.second.serialize();
+    }
+    assetManager.markAssetMetaDirty(model->getUUID());
   }
 
   if(!matToRemove.empty())

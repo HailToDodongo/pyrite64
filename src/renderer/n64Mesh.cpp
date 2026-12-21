@@ -105,22 +105,23 @@ void Renderer::N64Mesh::draw(
     bool depthWrite = ref.layerDepthWrite;
     uint32_t flags = flagsGlobal;
 
-    uint32_t slotIdx = 0;
     auto matEntry = ref.model->materials.find(part.materialName);
     if(matEntry != ref.model->materials.end()) {
       auto mat = matEntry->second;
 
       auto resolveTex = [&](Project::Assets::MaterialTex &tex, int texBinding)
       {
-        if (tex.set.value) {
-          if(tex.dynType.value == tex.DYN_TYPE_FULL && slotIdx < 8) {
+        if(tex.set.value)
+        {
+          auto slotIdx = (size_t)tex.dynPlaceholder.value;
+          bool slotValid = slotIdx < ref.matInstance->texSlots.size();
+
+          if(tex.dynType.value == tex.DYN_TYPE_FULL && slotValid) {
             tex = ref.matInstance->texSlots[slotIdx];
-            ++slotIdx;
-          }
-          else if(tex.dynType.value == tex.DYN_TYPE_TILE && slotIdx < 8) {
+          } else if(tex.dynType.value == tex.DYN_TYPE_TILE && slotValid) {
             tex.offset = ref.matInstance->texSlots[slotIdx].offset;
-            ++slotIdx;
           }
+
           auto texEntry = ctx.project->getAssets().getEntryByUUID(tex.texUUID.value);
           if (texEntry && texEntry->texture) {
             part.texBindings[texBinding].texture = texEntry->texture->getGPUTex();

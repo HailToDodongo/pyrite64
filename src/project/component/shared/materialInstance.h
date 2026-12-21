@@ -40,7 +40,7 @@ namespace Project::Component::Shared
     PROP_S32(fresnel);
     PROP_VEC4(fresnelColor);
 
-    std::array<Assets::MaterialTex, 8> texSlots{};
+    std::array<Assets::MaterialTex, Assets::MaterialTex::MAX_PLACEHOLDERS> texSlots{};
 
     [[nodiscard]] nlohmann::json serialize() const;
     void deserialize(const nlohmann::json &doc);

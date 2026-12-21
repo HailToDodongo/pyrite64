@@ -91,32 +91,32 @@ void Project::Component::Shared::MaterialInstance::build(Utils::BinaryFile &file
 
 void Project::Component::Shared::MaterialInstance::validateWithModel(const Assets::Model3D &model)
 {
-  uint32_t slotIdx = 0;
+  std::array<bool, Assets::MaterialTex::MAX_PLACEHOLDERS> usedSlots{};
+
   for(auto &[slot, tex] : model.materials)
   {
     auto handleTex = [&](const Assets::MaterialTex &t, int tileIdx)
     {
-      if(t.dynType.value)
-      {
-        texSlots[slotIdx].set.value = true;
-        texSlots[slotIdx].dynPlaceholder.value = tileIdx;
-        texSlots[slotIdx].dynType = t.dynType;
+      if(!t.dynType.value)return;
+      auto slotIdx = t.dynPlaceholder.value;
+      if(slotIdx >= texSlots.size() || usedSlots[slotIdx])return;
+      usedSlots[slotIdx] = true;
 
-        if(t.dynType.value == Assets::MaterialTex::DYN_TYPE_TILE) {
-          // store texture size in repeat
-          texSlots[slotIdx].repeat.value = t.texSize.value;
-        }
-        ++slotIdx;
+      texSlots[slotIdx].set.value = true;
+      texSlots[slotIdx].dynPlaceholder.value = tileIdx;
+      texSlots[slotIdx].dynType = t.dynType;
+
+      if(t.dynType.value == Assets::MaterialTex::DYN_TYPE_TILE) {
+        // store texture size in repeat
+        texSlots[slotIdx].repeat.value = t.texSize.value;
       }
     };
     handleTex(tex.tex0, 0);
-    if(slotIdx >= texSlots.size())break;
     handleTex(tex.tex1, 1);
-    if(slotIdx >= texSlots.size())break;
   }
 
-  // disable the rest of the slots
-  for(; slotIdx < texSlots.size(); ++slotIdx) {
-    texSlots[slotIdx].set.value = false;
+  // disable all slots without placeholders
+  for(size_t i=0; i<texSlots.size(); ++i) {
+    if(!usedSlots[i])texSlots[i].set.value = false;
   }
 }
