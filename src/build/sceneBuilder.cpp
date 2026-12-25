@@ -26,6 +26,7 @@ namespace
   constexpr uint32_t FLAG_CLR_DEPTH = 1 << 0;
   constexpr uint32_t FLAG_CLR_COLOR = 1 << 1;
   constexpr uint32_t FLAG_SCR_32BIT = 1 << 2;
+  constexpr uint32_t FLAG_VI_INTERLACED = 1 << 3;
 }
 
 uint32_t Build::writeObject(Build::SceneCtx &ctx, Project::Object &obj, bool savePrefabItself,
@@ -191,6 +192,7 @@ void Build::buildScene(Project::Project &project, const Project::SceneEntry &sce
   if (sc->conf.doClearDepth.value)sceneFlags |= FLAG_CLR_DEPTH;
   if (sc->conf.doClearColor.value)sceneFlags |= FLAG_CLR_COLOR;
   if (sc->conf.fbFormat)sceneFlags |= FLAG_SCR_32BIT;
+  if (sc->conf.viInterlaced)sceneFlags |= FLAG_VI_INTERLACED;
 
   ctx.fileObj = {};
   auto &rootObj = sc->getRootObject();

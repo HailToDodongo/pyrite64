@@ -117,6 +117,7 @@ namespace Project::Component::Light
 
   void draw3D(Object& obj, Entry &entry, Editor::Viewport3D &vp, SDL_GPUCommandBuffer* cmdBuff, SDL_GPURenderPass* pass)
   {
+    if(!vp.isFirst3DLayerPass())return;
     Data &data = *static_cast<Data*>(entry.data.get());
 
     constexpr float BOX_SIZE = 0.05f;

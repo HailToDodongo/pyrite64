@@ -45,6 +45,7 @@ namespace P64
     constexpr static uint32_t FLAG_CLR_COLOR = 1 << 1;
     // use RGBA32 over RGBA16 buffer for final output or not
     constexpr static uint32_t FLAG_SCR_32BIT = 1 << 2;
+    constexpr static uint32_t FLAG_VI_INTERLACED = 1 << 3;
 
     uint16_t screenWidth{};
     uint16_t screenHeight{};

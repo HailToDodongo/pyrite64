@@ -19,6 +19,7 @@ namespace Project
     int fbWidth{320};
     int fbHeight{240};
     int fbFormat{0};
+    bool viInterlaced{false};
     PROP_VEC4(clearColor);
     PROP_BOOL(doClearColor);
     PROP_BOOL(doClearDepth);
