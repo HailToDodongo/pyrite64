@@ -37,11 +37,15 @@ void Renderer::N64Material::convert(N64Mesh::MeshPart &part, const Project::Asse
   if (t3dMat.filterSet.value) {
     otherModes |= ((uint64_t)t3dMat.filter.value << SOM_SAMPLE_SHIFT) & SOM_SAMPLE_MASK;
   }
+  if (t3dMat.zprimSet.value) {
+    otherModes |= SOM_ZSOURCE_PRIM;
+  }
 
   part.material.otherModeH = otherModes >> 32;
   part.material.otherModeL = otherModes & 0xFFFFFFFF;
 
   part.material.primLodDepth[1] = t3dMat.primLod.value / 256.0f; // intentional 0x100 instead 0xFF
+  part.material.primLodDepth[2] = t3dMat.zprim.value / (float)0x8000;
 
   // t3d offsets the screen-space depth, where the entire depth-range spans 0x8000 units.
   // projection maps that range to [-1,1], so scale it into clip-space units here.

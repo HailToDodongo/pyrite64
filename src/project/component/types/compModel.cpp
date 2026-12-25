@@ -198,6 +198,7 @@ namespace Project::Component::Model
 
     auto &sceneConf = ctx.project->getScenes().getLoadedScene()->conf;
     int layerIdx = std::max(Layer::findIndex(sceneConf.layers3D, data.layerIdx.resolve(obj)), 0);
+    if(!vp.isCurr3DLayerPass(layerIdx))return;
 
     if(sceneConf.renderPipeline.value == 2)
     {

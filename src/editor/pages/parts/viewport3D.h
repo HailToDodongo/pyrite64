@@ -26,6 +26,7 @@ namespace Editor
       Renderer::Camera camera{};
       uint32_t passId{};
       bool detached{false};
+      int curr3DLayer{-1}; // current 3D draw-layer pass, -1 for rest
 
       bool isMouseHover{false};
       bool isMouseDown{false};
@@ -100,6 +101,9 @@ namespace Editor
 
       bool isViewHovered() const { return isMouseHover; }
       bool isFogPreviewed() const { return previewFog; }
+
+      bool isCurr3DLayerPass(int layerIdx) const { return curr3DLayer < 0 || curr3DLayer == layerIdx; }
+      bool isFirst3DLayerPass() const { return curr3DLayer <= 0; }
 
       nlohmann::json saveState() const;
       void loadState(const nlohmann::json &j);

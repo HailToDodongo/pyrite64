@@ -208,6 +208,7 @@ namespace Project::Component::Camera
 
   void draw3D(Object& obj, Entry &entry, Editor::Viewport3D &vp, SDL_GPUCommandBuffer* cmdBuff, SDL_GPURenderPass* pass)
   {
+    if(!vp.isFirst3DLayerPass())return;
     Data &data = *static_cast<Data*>(entry.data.get());
 
     auto pos = obj.pos.resolve(obj) + data.worldOffset.resolve(obj);

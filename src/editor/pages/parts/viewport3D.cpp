@@ -4,6 +4,7 @@
 */
 #include "viewport3D.h"
 
+#include <unordered_set>
 #include "imgui.h"
 #include "../../imgui/theme.h"
 #include "ImGuizmo.h"
@@ -572,34 +573,42 @@ void Editor::Viewport3D::onRenderPass(SDL_GPUCommandBuffer* cmdBuff, Renderer::S
     }
   };
 
-  bool hadDraw = false;
-  iterateObjects(rootObj, [&](Project::Object &obj, Project::Component::Entry *comp) {
-    // Don't draw the camera we are looking through: its icon/frustum sits on the lens.
-    if(boundCameraUUID && obj.uuid == boundCameraUUID) { hadDraw = false; return; }
-    if(!comp)
-    {
-      if(!hadDraw) {
-        glm::u8vec4 spriteCol{0xFF, 0xFF, 0xFF, 0xFF};
-        if (ctx.isObjectSelected(obj.uuid)) {
-          spriteCol = Utils::Colors::kSelectionTint;
-        }
-        Utils::Mesh::addSprite(*getSprites(), obj.pos.resolve(obj.propOverrides), obj.uuid, 2, spriteCol);
+  // draw order is: layer -> object-graph
+  // since objects can be in more than one layer we iterate over layers first and let them check it internally
+  std::unordered_set<uint64_t> objsWithDraw{};
+  const auto layerCount = std::max<size_t>(scene->conf.layers3D.size(), 1);
+  for(curr3DLayer = 0; curr3DLayer < layerCount; ++curr3DLayer)
+  {
+    if(curr3DLayer > 0)evalCtx.deltaTime = 0.0f;
+
+    iterateObjects(rootObj, [&](Project::Object &obj, Project::Component::Entry *comp) {
+      // skip current cam, icon for it sits at the eye pos
+      if(!comp || (boundCameraUUID && obj.uuid == boundCameraUUID))return;
+      auto &def = Project::Component::TABLE[comp->id];
+
+      // @TODO: use flag in component
+      if(!showCollMesh && comp->id == 4)return;
+      if(!showCollObj && comp->id == 5)return;
+
+      if(def.funcDraw3D) {
+        PropScope::Dispatch dispatchScope(obj.propOverrides, comp->uuid);
+        def.funcDraw3D(obj, *comp, *this, cmdBuff, renderPass3D);
+        objsWithDraw.insert(obj.uuid);
       }
-      hadDraw = false;
-      return;
-    }
-    auto &def = Project::Component::TABLE[comp->id];
+    }, &evalPre);
+  }
+  curr3DLayer = -1;
 
-    // @TODO: use flag in component
-    if(!showCollMesh && comp->id == 4)return;
-    if(!showCollObj && comp->id == 5)return;
-
-    if(def.funcDraw3D) {
-      PropScope::Dispatch dispatchScope(obj.propOverrides, comp->uuid);
-      def.funcDraw3D(obj, *comp, *this, cmdBuff, renderPass3D);
-      hadDraw = true;
+  // icon sprite for objects nothing was drawn for
+  iterateObjects(rootObj, [&](Project::Object &obj, Project::Component::Entry *comp) {
+    if(comp || (boundCameraUUID && obj.uuid == boundCameraUUID))return;
+    if(objsWithDraw.contains(obj.uuid))return;
+    glm::u8vec4 spriteCol{0xFF, 0xFF, 0xFF, 0xFF};
+    if (ctx.isObjectSelected(obj.uuid)) {
+      spriteCol = Utils::Colors::kSelectionTint;
     }
-  }, &evalPre);
+    Utils::Mesh::addSprite(*getSprites(), obj.pos.resolve(obj.propOverrides), obj.uuid, 2, spriteCol);
+  });
 
   iterateObjects(rootObj, [&](Project::Object &obj, Project::Component::Entry *comp) {
     if(!comp)return;
