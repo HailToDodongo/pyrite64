@@ -58,6 +58,8 @@ void Editor::SceneInspector::draw() {
     constexpr const char* const FORMATS[] = {"RGBA16","RGBA32"};
     ImTable::addComboBox("Format", scene->conf.fbFormat, FORMATS, 2);
 
+    ImTable::addCheckBox("Interlaced", scene->conf.viInterlaced);
+
     if(fbDisabled)ImGui::EndDisabled();
       ImTable::addColor("Color", scene->conf.clearColor.value, false);
       scene->conf.clearColor.value.a = 1.0f;

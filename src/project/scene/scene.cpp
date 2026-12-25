@@ -69,6 +69,7 @@ nlohmann::json Project::SceneConf::serialize() const {
     .set("fbWidth", fbWidth)
     .set("fbHeight", fbHeight)
     .set("fbFormat", fbFormat)
+    .set("viInterlaced", viInterlaced)
     .set(clearColor)
     .set(doClearColor)
     .set(doClearDepth)
@@ -490,6 +491,7 @@ void Project::Scene::deserialize(const std::string &data)
     conf.fbWidth = docConf.value("fbWidth", 320);
     conf.fbHeight = docConf.value("fbHeight", 240);
     conf.fbFormat = docConf.value("fbFormat", 0);
+    conf.viInterlaced = docConf.value("viInterlaced", false);
     Utils::JSON::readProp(docConf, conf.clearColor);
     Utils::JSON::readProp(docConf, conf.doClearColor);
     Utils::JSON::readProp(docConf, conf.doClearDepth);

@@ -115,6 +115,8 @@ P64::Scene::Scene(uint16_t sceneId, Scene** ref)
     break;
   }
 
+  vi_set_interlaced(conf.flags & SceneConf::FLAG_VI_INTERLACED);
+
   VI::SwapChain::setFrameSkip(conf.frameSkip);
   VI::SwapChain::start();
 
