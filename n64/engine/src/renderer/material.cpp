@@ -241,7 +241,9 @@ void P64::Renderer::Material::begin(MaterialState &state)
   if(sets(FLAG_ZPRIM)) {
     const auto zPrim = ptr.fetch<int16_t>();
     const auto zDelta = ptr.fetch<int16_t>();
-    rdpq_mode_zoverride(true, zPrim, zDelta);
+
+    rdpq_set_prim_depth_raw(zPrim, zDelta);
+    __rdpq_mode_change_som(SOM_ZSOURCE_PRIM, SOM_ZSOURCE_PRIM);
   }
 
   if(sets(FLAG_T3D_ZOFFSET)) {
