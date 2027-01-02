@@ -91,6 +91,7 @@ P64::Scene::Scene(uint16_t sceneId, Scene** ref)
 
   renderPipeline->init();
 
+  vi_write_begin();
   switch(conf.filter)
   {
     case FILTERS_DISABLED: default:
@@ -116,6 +117,7 @@ P64::Scene::Scene(uint16_t sceneId, Scene** ref)
   }
 
   vi_set_interlaced(conf.flags & SceneConf::FLAG_VI_INTERLACED);
+  vi_write_end();
 
   VI::SwapChain::setFrameSkip(conf.frameSkip);
   VI::SwapChain::start();
@@ -518,6 +520,9 @@ uint16_t P64::Scene::addObject(
 
 void P64::Scene::removeObject(Object &obj)
 {
+  for(auto *pending : pendingObjDelete) {
+    if(pending == &obj)return;
+  }
   pendingObjDelete.push_back(&obj);
 }
 

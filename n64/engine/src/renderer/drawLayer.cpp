@@ -239,4 +239,5 @@ void P64::DrawLayer::reset()
 
   layerSetup = nullptr;
   currLayerIdx = 0;
+  lastLightMode = T3D_LIGHTING_MODE_MUL;
 }
