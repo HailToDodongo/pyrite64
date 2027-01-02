@@ -23,6 +23,11 @@ namespace
 
   constinit uint16_t nextUUID{1};
 
+  uint16_t allocUUID() {
+    if(++nextUUID == 0) ++nextUUID;
+    return nextUUID;
+  }
+
   struct Slot
   {
     union
@@ -310,6 +315,7 @@ namespace P64::AudioManager
     stopAll();
     mixer_close();
     audio_close();
+    lastFreq = 0;
   }
 
   Metrics getMetrics()
@@ -332,17 +338,17 @@ namespace P64::AudioManager
       return {};
     }
 
-    ++nextUUID;
+    uint16_t uuid = allocUUID();
     for(int s=slot; s < slot + audio->wave.channels; ++s) {
       slots[s].audioWAV = audio;
-      slots[s].uuid = nextUUID;
+      slots[s].uuid = uuid;
       slots[s].volume = 1.0f;
       slots[s].isXM = 0;
     }
 
     playWav(audio, slot, loop);
-    //Log::info("Playing audio on channel %d, uuid: %d", slot, nextUUID);
-    return Audio::Handle{(uint16_t)slot, nextUUID};
+    //Log::info("Playing audio on channel %d, uuid: %d", slot, uuid);
+    return Audio::Handle{(uint16_t)slot, uuid};
   }
 
   Audio::Handle play2D(xm64player_t* audio)
@@ -354,16 +360,16 @@ namespace P64::AudioManager
       return {};
     }
 
-    ++nextUUID;
+    uint16_t uuid = allocUUID();
     for(int s=slot; s < slot + channels; ++s) {
       slots[s].audioXM = audio;
-      slots[s].uuid = nextUUID;
+      slots[s].uuid = uuid;
       slots[s].volume = 1.0f;
       slots[s].isXM = 1;
     }
 
     xm64player_play(audio, slot);
-    return Audio::Handle{(uint16_t)slot, nextUUID};
+    return Audio::Handle{(uint16_t)slot, uuid};
   }
 
   Audio::Handle play3D(wav64_t *audio, const fm_vec3_t &pos, const Audio::Conf3D &conf, bool loop)
@@ -373,13 +379,13 @@ namespace P64::AudioManager
       auto &e = emitters[i];
       if(e.isActive())continue;
 
-      ++nextUUID;
+      uint16_t uuid = allocUUID();
       e = Emitter{
         .audio = audio,
         .conf = conf,
         .pos = pos,
         .loop = loop,
-        .uuid = nextUUID,
+        .uuid = uuid,
       };
 
       fm_vec3_t to = pos - listener.pos;
@@ -395,7 +401,7 @@ namespace P64::AudioManager
       }
 
       updateEmitterChannel(e);
-      return Audio::Handle::create3D(i, nextUUID);
+      return Audio::Handle::create3D(i, uuid);
     }
 
     Log::warn("No free 3D audio emitters left!");
@@ -429,34 +435,40 @@ namespace
 }
 
 void P64::Audio::Handle::stop() {
+  if(uuid == 0)return;
   if(is3D()) {
     if(auto e = getEmitter(slot, uuid))freeEmitter(*e);
     uuid = 0;
     return;
   }
+  if(slot >= CHANNEL_COUNT)return;
 
   auto entry = &slots[slot];
   if(entry->uuid != uuid)return;
 
   if(entry->isXM) {
-    auto chCount = xm64player_num_channels(entry->audioXM);
-    for(int s=slot; s < slot + chCount; ++s) {
+    auto *xm = entry->audioXM;
+    auto chCount = xm64player_num_channels(xm);
+    for(int s=slot; s < slot + chCount && s < (int)CHANNEL_COUNT; ++s) {
       slots[s].clear();
     }
-    xm64player_stop(entry->audioXM);
+    xm64player_stop(xm);
+    uuid = 0;
     return;
   }
 
-  mixer_ch_stop(slot);
+  freeChannels(slot, uuid);
   uuid = 0;
 }
 
 void P64::Audio::Handle::setVolume(float volume)
 {
+  if(uuid == 0)return;
   if(is3D()) {
     if(auto e = getEmitter(slot, uuid))e->volume = volume;
     return;
   }
+  if(slot >= CHANNEL_COUNT)return;
 
   auto entry = &slots[slot];
   if(entry->uuid != uuid)return;
@@ -466,10 +478,12 @@ void P64::Audio::Handle::setVolume(float volume)
 
 void P64::Audio::Handle::setSpeed(float speed)
 {
+  if(uuid == 0)return;
   if(is3D()) {
     if(auto e = getEmitter(slot, uuid))e->speed = speed;
     return;
   }
+  if(slot >= CHANNEL_COUNT)return;
 
   auto entry = &slots[slot];
   if(entry->uuid != uuid)return;
@@ -486,7 +500,9 @@ void P64::Audio::Handle::setSpeed(float speed)
 }
 
 bool P64::Audio::Handle::isDone() {
+  if(uuid == 0)return true;
   if(is3D())return getEmitter(slot, uuid) == nullptr;
+  if(slot >= CHANNEL_COUNT)return true;
 
   auto entry = &slots[slot];
   if(entry->uuid != uuid)return true;
@@ -501,6 +517,6 @@ bool P64::Audio::Handle::isDone() {
 }
 
 void P64::Audio::Handle::setPosition(const fm_vec3_t &pos) {
-  if(!is3D())return;
+  if(uuid == 0 || !is3D())return;
   if(auto e = getEmitter(slot, uuid))e->pos = pos;
 }
