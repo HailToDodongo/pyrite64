@@ -54,6 +54,7 @@ void P64::RenderPipelineDefault::init()
 
 P64::RenderPipelineDefault::~RenderPipelineDefault()
 {
+  VI::SwapChain::setFrameBuffers(nullptr);
   for(auto &fb : surfFbColor) {
     if(fb.buffer)surface_free(&fb);
   }

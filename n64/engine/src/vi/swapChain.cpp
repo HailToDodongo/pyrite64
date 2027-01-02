@@ -13,7 +13,7 @@ namespace {
   constexpr uint32_t FB_COUNT = 3;
   volatile uint8_t fbIdxVI = 0;
 
-  std::array<uint8_t, FB_COUNT> fbState{}; // current render-pass index
+  volatile uint8_t fbState[FB_COUNT]{}; // current render-pass index
   P64::Lib::FIFO<uint8_t, 0xFF, FB_COUNT> fbIdxForVI{};
   volatile uint32_t fbFreeCount = 0; // amount of 'fbState' at zero, used for a faster loop
 
@@ -21,7 +21,7 @@ namespace {
   // At least up until the VI takes over. Otherwise, it runs risk of doing 2 RDP passes in parallel
   // leading to random corruptions
   volatile uint8_t blockNewFrame = false;
-  constinit surface_t *frameBuffers = nullptr;
+  constinit surface_t * volatile frameBuffers = nullptr;
 
   constinit uint64_t lastTicks{};
   constinit P64::RingBuffer<float, 6> lastDeltaTimes{};
@@ -32,21 +32,25 @@ namespace {
   constinit bool vblankEnabled{false};
 
   P64::VI::SwapChain::RenderPassDrawTask drawTask{nullptr};
-  uint32_t frameSkip = 0;
-  uint32_t frameIdx = 0;
+  volatile uint32_t frameSkip = 0;
+  volatile uint32_t frameIdx = 0;
 
   void onVIFrameReady([[maybe_unused]] void *userData)
   {
-    if(++frameIdx <= frameSkip)return;
+    if(!frameBuffers)return;
+    uint32_t nextFrameIdx = frameIdx + 1;
+    frameIdx = nextFrameIdx;
+    if(nextFrameIdx <= frameSkip)return;
     disable_interrupts();
-    auto nextFbIdx = fbIdxForVI.pop();
+    auto *fbs = frameBuffers;
+    auto nextFbIdx = fbs ? fbIdxForVI.pop() : (uint8_t)0xFF;
 
     if(nextFbIdx != 0xFF) {
       vi_write_begin();
-        vi_show(&frameBuffers[nextFbIdx]);
+        vi_show(&fbs[nextFbIdx]);
       vi_write_end();
 
-      ++fbState[nextFbIdx];
+      fbState[nextFbIdx] = (uint8_t)(fbState[nextFbIdx] + 1);
       fbState[fbIdxVI] = 0;
       fbFreeCount += 1;
       fbIdxVI = nextFbIdx;
@@ -66,7 +70,7 @@ namespace {
   void renderPassDone(uint32_t fbIndex)
   {
     disable_interrupts();
-    ++fbState[fbIndex];
+    fbState[fbIndex] = (uint8_t)(fbState[fbIndex] + 1);
     fbIdxForVI.push(fbIndex);
     blockNewFrame = false;
     enable_interrupts();
@@ -78,7 +82,9 @@ void P64::VI::SwapChain::init()
   frameBuffers = nullptr;
   blockNewFrame = false;
 
-  fbState.fill({0xFF-1}); // block all buffers...
+  for(uint32_t i = 0; i < FB_COUNT; ++i) {
+    fbState[i] = 0xFF - 1; // block all buffers...
+  }
   fbState[1] = 0; // ...except second, picked up by first render-pass
   fbFreeCount = 1;
   // to get started, pretend the VI already has 1 frame rendering
@@ -135,13 +141,23 @@ void P64::VI::SwapChain::nextFrame()
     if(!TICKS_BEFORE(TICKS_READ(), __t)) {
       //rsp_crashf("wait loop timed out (%d ms)", 200);
       Log::error("RSP time-out, force new buffer");
+      disable_interrupts();
+      uint32_t recoverIdx = (fbIdxVI + 1) % FB_COUNT;
+      fbState[recoverIdx] = 0;
       fbFreeCount = 1;
       blockNewFrame = false;
+      enable_interrupts();
     }
   }
 
   uint32_t freeIdx = 0;
-  while(fbState[freeIdx])++freeIdx;
+  while(freeIdx < FB_COUNT && fbState[freeIdx])++freeIdx;
+  if(freeIdx >= FB_COUNT) {
+    disable_interrupts();
+    freeIdx = (fbIdxVI + 1) % FB_COUNT;
+    fbState[freeIdx] = 0;
+    enable_interrupts();
+  }
 
   uint64_t newTicks = get_ticks();
   uint64_t ticksDiff = newTicks - lastTicks;
@@ -197,7 +213,9 @@ void P64::VI::SwapChain::start() {
 }
 
 void P64::VI::SwapChain::setFrameBuffers(surface_t buffers[3]) {
+  disable_interrupts();
   frameBuffers = buffers;
+  enable_interrupts();
 }
 
 surface_t *P64::VI::SwapChain::getFrameBuffer(uint32_t idx) {
