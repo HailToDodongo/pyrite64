@@ -25,12 +25,16 @@ void P64::MatrixManager::reset() {
 }
 
 T3DMat4FP *P64::MatrixManager::alloc(uint32_t count) {
-  uint32_t countMask = (1 << count) - 1;
+  if(count == 0 || count > 32) {
+    return (T3DMat4FP*)malloc_uncached(sizeof(T3DMat4FP) * count);
+  }
+
+  uint32_t countMask = (count == 32) ? 0xFFFFFFFFu : ((1u << count) - 1u);
   for(uint32_t i=0; i<MATRIX_COUNT/32; ++i) {
     uint32_t idx = (laseIndex + i) % (MATRIX_COUNT / 32);
 
     // we only consider contiguous blocks of free matrices
-    for(uint32_t b=0; b<32-count; ++b)
+    for(uint32_t b=0; b<=32-count; ++b)
     {
       uint32_t mask = countMask << b;
       if((usedFlags[idx] & mask) == 0) {
@@ -46,19 +50,22 @@ T3DMat4FP *P64::MatrixManager::alloc(uint32_t count) {
 }
 
 void P64::MatrixManager::free(T3DMat4FP *mat, uint32_t count) {
-  if(mat > &bufferPtr[MATRIX_COUNT]) {
+  if(!mat)return;
+  if(!bufferPtr || mat < bufferPtr || mat >= &bufferPtr[MATRIX_COUNT]) {
     free_uncached(mat);
     return;
   }
+  if(count == 0 || count > 32)return;
 
-  uint32_t idx = (mat - bufferPtr) / 32;
-  uint32_t countMask = (1 << count) - 1;
-  uint32_t b = (mat - bufferPtr) % 32;
+  uint32_t offset = (uint32_t)(mat - bufferPtr);
+  uint32_t idx = offset / 32;
+  uint32_t countMask = (count == 32) ? 0xFFFFFFFFu : ((1u << count) - 1u);
+  uint32_t b = offset % 32;
   usedFlags[idx] &= ~(countMask << b);
 }
 
 bool P64::MatrixManager::isUsed(uint32_t index) {
-  return usedFlags[index / 32] & (1 << (index % 32));
+  return usedFlags[index / 32] & (1u << (index % 32));
 }
 
 uint32_t P64::MatrixManager::getTotalCapacity() {
